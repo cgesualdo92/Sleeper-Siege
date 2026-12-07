@@ -68,7 +68,7 @@ function setPhase(p){if(p===PHASE)return;PHASE=p;let pill=document.getElementByI
  else if(p==='battle'){campers=[];seed();if(pill&&CFG)pill.textContent='LIVE FROM SLEEPER · WEEK '+(sWeek||'')}
  else if(p==='victory'){enterVictory();if(pill)pill.textContent='FINAL · WEEK '+(sWeek||'')}}
 function enterVictory(){VICTOR=red>blue?'red':blue>red?'blue':'tie';for(let u of units){u.foe=null;u.duelist=null;if(u.dead)continue;if(VICTOR==='tie')u.mode='stand';else if(u.team===VICTOR)u.mode='cheer';else{u.mode='flee';u.line=false;u.faceDir=u.team==='red'?-1:1}}}
-function updatePhase(){if(!CFG)return;let c=espnCounts,target=null;if(c.in>0)target='battle';else if(c.post>0&&c.pre>0)target='battle';else if(c.post>0)target='victory';else if(c.pre>0)target='camp';if(!target)return;if(target==='victory'&&!sLive)target='battle';setPhase(target)}
+function updatePhase(){if(!CFG||window.__phaseLock)return;let c=espnCounts,target=null;if(c.in>0)target='battle';else if(c.post>0&&c.pre>0)target='battle';else if(c.post>0)target='victory';else if(c.pre>0)target='camp';if(!target)return;if(target==='victory'&&!sLive)target='battle';setPhase(target)}
 function buildCamp(){campers=[];campFires=[];campTents=[];
  for(let side of ['red','blue']){let m=side==='red'?1:-1,cx=side==='red'?W*.16:W*.84;
   campTents.push({team:side,x:cx-m*W*.05,y:H*.30,s:1});campTents.push({team:side,x:cx+m*W*.005,y:H*.585,s:.85});campTents.push({team:side,x:cx-m*W*.035,y:H*.795,s:.72});
@@ -215,6 +215,7 @@ document.getElementById('gear').onclick=()=>{if(CFG){document.getElementById('su
 if(CFG)document.getElementById('setup').style.display='none';
 let liveGames=[],tickIdx=0,tickAt=0;
 async function espn(){let ecPre=0,ecIn=0,ecPost=0;try{let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard');let j=await r.json();let items=[];for(let e of j.events||[]){let st=e.status||{};if(st.type){if(st.type.state==='pre')ecPre++;else if(st.type.state==='in')ecIn++;else if(st.type.state==='post')ecPost++}if(!st.type||st.type.state!=='in')continue;let cs=(e.competitions||[])[0];if(!cs)continue;let a=cs.competitors[0],b=cs.competitors[1];let clk=st.displayClock&&st.displayClock!=='0:00'?('Q'+st.period+' '+st.displayClock):(st.type.detail||'');items.push(a.team.abbreviation+' '+a.score+' \u00B7 '+b.team.abbreviation+' '+b.score+' \u00B7 '+clk)}liveGames=items;espnCounts={pre:ecPre,in:ecIn,post:ecPost};updatePhase()}catch(e){liveGames=[]}}
+try{let pq=new URLSearchParams(location.search).get('phase');if(pq==='camp'||pq==='victory'||pq==='battle'){window.__phaseLock=true;setPhase(pq)}}catch(e){}
 espn();setInterval(espn,60000);
 sleeper();setInterval(sleeper,30000);
 })();
