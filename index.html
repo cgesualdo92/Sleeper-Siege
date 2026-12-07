@@ -37,7 +37,7 @@
 #sgo:disabled{opacity:.55}
 #serr{min-height:16px;margin-top:10px;font-size:11px;color:#f07861;text-align:center;line-height:1.4}
 #setup .fine{margin-top:12px;font-size:10px;color:#92958a}
-#gear{position:fixed;right:10px;bottom:10px;z-index:9;width:34px;height:34px;border-radius:50%;border:1px solid #a9853e88;background:#10130fb8;color:#ddc58f;font-size:16px;cursor:pointer;opacity:.6}
+#gear{position:fixed;right:10px;bottom:10px;z-index:9;width:40px;height:40px;border-radius:50%;border:1px solid #a9853e88;background:#10130fd9;color:#ddc58f;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
 @media(min-width:700px){.bottom{padding-bottom:16px}.panel{padding:14px 16px}}
 #themeMenu{position:fixed;left:10px;bottom:10px;z-index:9;display:flex;gap:6px}
 #themeMenu button{border:1px solid #a9853e88;background:#10130fb8;color:#ddc58f;font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.08em;padding:7px 10px;border-radius:6px;cursor:pointer;opacity:.75}
@@ -126,8 +126,8 @@ for(let d of decor){if(d.k==='grass'){ctx.strokeStyle='rgba(104,134,74,.5)';ctx.
 for(let m of motes){let mx=((m.x+t*.006*m.s)%1)*W,my=m.y*H+Math.sin(t*.4+m.s*9)*6;ctx.fillStyle='rgba(232,217,168,'+m.o+')';ctx.fillRect(mx,my,1.6,1.6)}
 }
 // Draw readable little top-down/angled medieval fighters with shield, helmet, sword and cape
-function drawSoldier(u,t){let redSide=u.team==='red',dir=redSide?1:-1,s=u.scale,x=u.x,y=u.y+Math.sin(u.phase)*1.2;let dk=redSide?'#57150e':'#0e2a52',md=redSide?'#93301f':'#1e4f8c';
-let sprBase=THEME==='samurai'?(u.kind==='archer'?'sarcher':'samurai'):THEME==='pirates'?(u.kind==='archer'?'marcher':'pirate'):(u.kind==='archer'?'archer':'knight');let mvx=u.x-(u._px===undefined?u.x:u._px),mvy=u.y-(u._py===undefined?u.y:u._py);u._px=u.x;u._py=u.y;let mvd=Math.hypot(mvx,mvy);if(mvd>.3)u.walkPh=(u.walkPh||0)+mvd/6.5;let fkey=sprBase+(redSide?'R':'B');let simg=null;if(mvd>.3&&u.kind!=='archer'&&!u.dead)simg=S(fkey+(Math.floor(u.walkPh||0)%4))||null;simg=simg||S(fkey)||S((u.kind==='archer'?'archer':'knight')+(redSide?'R':'B'));
+function drawSoldier(u,t){let redSide=u.team==='red',dir=redSide?1:-1,s=u.scale,x=0,y=0;if(u.rx===undefined||Math.abs(u.x-u.rx)>70){u.rx=u.x;u.ry=u.y}u.rx+=(u.x-u.rx)*.22;u.ry+=(u.y-u.ry)*.22;x=u.rx;y=u.ry;let dk=redSide?'#57150e':'#0e2a52',md=redSide?'#93301f':'#1e4f8c';
+let sprBase=THEME==='samurai'?(u.kind==='archer'?'sarcher':'samurai'):THEME==='pirates'?(u.kind==='archer'?'marcher':'pirate'):(u.kind==='archer'?'archer':'knight');let mvx=u.x-(u._px===undefined?u.x:u._px),mvy=u.y-(u._py===undefined?u.y:u._py);u._px=u.x;u._py=u.y;let mvd=Math.hypot(mvx,mvy);if(mvd>.3){u.walkPh=(u.walkPh||0)+mvd/8.5;y+=Math.sin(u.walkPh*Math.PI)*.9}let fkey=sprBase+(redSide?'R':'B');let simg=null;if(mvd>.3&&u.kind!=='archer'&&!u.dead)simg=S(fkey+(Math.floor(u.walkPh||0)%4))||null;simg=simg||S(fkey)||S((u.kind==='archer'?'archer':'knight')+(redSide?'R':'B'));
 if(simg){ctx.save();ctx.translate(x,y);
 ctx.fillStyle='rgba(5,7,5,.45)';ctx.beginPath();ctx.ellipse(0,2.5,13,4.6,0,0,Math.PI*2);ctx.fill()
 if(u.dead){let tip=Math.min(1,u.deadT/.45);ctx.rotate((redSide?-1:1)*tip*1.5);if(u.deadT>u.corpseLife-1.2)ctx.globalAlpha=Math.max(0,(u.corpseLife-u.deadT)/1.2)}
@@ -136,7 +136,7 @@ let engaged=!u.dead&&u.foe&&Math.abs(u.foe.x-u.x)<46&&Math.abs(u.foe.y-u.y)<28;
 let hgt=(u.kind==='archer'?44:47)*s,wdt=hgt*simg.width/simg.height;
 let fla=t-u.flinchAt;if(fla<.25&&!u.dead)ctx.translate(-u.flinchDir*Math.sin(fla/.25*Math.PI)*3.5,0);
 if(engaged&&swPh<0)ctx.translate(dir*Math.sin(t*5.2+u.phase*2)*1.7,0);
-if(swPh>=0){let tx=swPh<.18?-1.5*(swPh/.18):swPh<.45?-1.5+7.5*((swPh-.18)/.27):6*(1-(swPh-.45)/.55);let rr=swPh<.18?-.13*(swPh/.18):swPh<.45?-.13+.5*((swPh-.18)/.27):.37*(1-(swPh-.45)/.55);ctx.translate(dir*tx,0);ctx.rotate(dir*rr)}else if(u.mode==='cheer'){let cp=(t*.8+u.phase*.61)%1;let raise=cp<.35?cp/.35:1-(cp-.35)/.65;ctx.translate(0,-3*raise);ctx.rotate(dir*-.5*raise*raise)}
+if(swPh>=0){let ss=v=>v*v*(3-2*v);let tx=swPh<.18?-1.5*ss(swPh/.18):swPh<.45?-1.5+7.5*ss((swPh-.18)/.27):6*(1-ss((swPh-.45)/.55));let rr=swPh<.18?-.13*ss(swPh/.18):swPh<.45?-.13+.5*ss((swPh-.18)/.27):.37*(1-ss((swPh-.45)/.55));ctx.translate(dir*tx,0);ctx.rotate(dir*rr)}else if(u.mode==='cheer'){let cp=(t*.8+u.phase*.61)%1;let raise=cp<.35?cp/.35:1-(cp-.35)/.65;ctx.translate(0,-3*raise);ctx.rotate(dir*-.5*raise*raise)}
 if(!redSide)ctx.scale(-1,1);
 ctx.drawImage(simg,-wdt/2,-hgt+10,wdt,hgt);
 if(swPh>.16&&swPh<.62&&u.kind!=='archer'){let pr=(swPh-.16)/.46;let al=.62*(1-Math.abs(pr-.5)*1.35);ctx.lineCap='round';ctx.strokeStyle='rgba(190,220,255,'+(al*.45).toFixed(2)+')';ctx.lineWidth=7;ctx.beginPath();ctx.arc(8,-22,25,-2.0,-2.0+pr*2.6);ctx.stroke();ctx.strokeStyle='rgba(242,249,255,'+al.toFixed(2)+')';ctx.lineWidth=3.1;ctx.beginPath();ctx.arc(8,-22,25,-2.0,-2.0+pr*2.6);ctx.stroke()}
@@ -200,7 +200,7 @@ if(best){u.foe=best;atkCount.set(best,(atkCount.get(best)||0)+1);if(!best.duelis
 if(!u.foe){let bs2=1e9;for(let v of units){if(v.team===u.team||v.dead||v.rein||v.kind==='archer'||!v.line)continue;let sc2=Math.hypot(v.x-u.x,(v.y-u.baseY)*2.2)+Math.abs(v.y-u.baseY)*.9;if(sc2<bs2){bs2=sc2;best=v}}if(best){u.foe=best;atkCount.set(best,(atkCount.get(best)||0)+1);if(!best.duelist)best.duelist=u}}}
 if(u.foe){let f=u.foe;let adx=Math.abs(f.x-u.x),ady=Math.abs(f.y-u.y);
 if(adx<38&&ady<20){u.y+=(u.baseY-u.y)*Math.min(1,dt*.6);u.atkCd-=dt;if(u.atkCd<=0){if(!f.duelist)f.duelist=u;{u.atkCd=rand(.95,1.4)*(((u.team==='red'?surgeUntil.red:surgeUntil.blue)>t)?.68:1);u.lungeAt=t;f.hp-=1;f.flinchAt=t;f.flinchDir=dir;sparks.push({x:f.x,y:f.y-14,t:0});f.x+=dir*2.5;if(f.hp<=0&&!f.dead){f.dead=true;f.deadT=0;f.corpseLife=rand(2.5,4.5);f.duelist=null;u.foe=null}}}}
-else{let sp=u.duelSpd*dt*(adx>120?1.9:1)*(((u.team==='red'?surgeUntil.red:surgeUntil.blue)>t)?1.3:1);u.x+=clamp(f.x-dir*30-u.x,-sp,sp);u.y+=clamp((f.y*.4+u.baseY*.6)-u.y,-sp*.8,sp*.8)}}
+else{let sp=u.duelSpd*dt*(adx>120?1.9:1)*(((u.team==='red'?surgeUntil.red:surgeUntil.blue)>t)?1.3:1);u.x+=clamp(f.x-dir*30-u.x,-sp,sp);let ytg=f.y*.4+u.baseY*.6;if(Math.abs(ytg-u.y)>2)u.y+=clamp(ytg-u.y,-sp*.8,sp*.8)}}
 else{u.x+=(front-dir*u.off-u.x)*Math.min(1,dt*1.6);u.y+=(u.baseY-u.y)*Math.min(1,dt*1.2)}}
 if(!u.dead){let lim=front+dir*36;u.x=dir>0?Math.min(u.x,lim):Math.max(u.x,lim)}
 drawSoldier(u,t)}
