@@ -57,12 +57,12 @@ let W=0,H=0,D=1,red=124.8,blue=118.3,front=0,target=0,units=[],arrows=[],dust=[]
 const SPR={};if(typeof Image!=='undefined'&&typeof window!=='undefined'&&window.SPRSRC){for(let k in window.SPRSRC){let im=new Image();im.onload=()=>{SPR[k]=im};im.src=window.SPRSRC[k]}}
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function resize(){let oldW=W;D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*D;canvas.height=H*D;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(D,0,0,D,0,0);seed();terrain=[];for(let i=0;i<150;i++)terrain.push({x:rand(0,W),y:rand(0,H),rx:rand(2,5),ry:rand(1,3),c:i%2});decor=[];for(let i=0;i<9;i++)decor.push({k:'tree',x:rand(W*.05,W*.95),y:rand(H*.22,H*.77),r:rand(10,17)});for(let i=0;i<14;i++)decor.push({k:'rock',x:rand(W*.04,W*.96),y:rand(H*.21,H*.78),r:rand(3,8)});for(let i=0;i<20;i++)decor.push({k:'shrub',x:rand(W*.04,W*.96),y:rand(H*.21,H*.78),r:rand(5,10)});for(let i=0;i<46;i++)decor.push({k:'grass',x:rand(W*.03,W*.97),y:rand(H*.2,H*.79),r:rand(3,6)});if(oldW&&oldW!==W){front=W/2+(front-oldW/2)*(W/oldW)}else if(!front){front=W/2}updateScores(red,blue)}
-function seed(){units=[];const top=H*.22,bottom=H*.73;for(let i=0;i<32;i++){let y=top+(bottom-top)*(.5+(rand(-1,1)+rand(-1,1)+rand(-1,1))/6*.94);let rs=soldier('red',W*.44-rand(0,W*.07),y);rs.line=true;rs.off=rand(2,16);units.push(rs);let bs=soldier('blue',W*.56+rand(0,W*.07),y+rand(-8,8));bs.line=true;bs.off=rand(2,16);units.push(bs)}
-for(let i=0;i<7;i++){let a=soldier('red',rand(W*.05,W*.15),rand(H*.24,H*.76));a.kind='archer';units.push(a);let b=soldier('blue',rand(W*.85,W*.95),rand(H*.24,H*.76));b.kind='archer';units.push(b)}
+function seed(){units=[];const top=H*.20,bottom=H*.76;for(let i=0;i<48;i++){let y=top+(bottom-top)*(.5+(rand(-1,1)+rand(-1,1)+rand(-1,1))/6*.94);let rs=soldier('red',W*.44-rand(0,W*.10),y);rs.line=true;rs.off=rand(2,44);units.push(rs);let bs=soldier('blue',W*.56+rand(0,W*.10),y+rand(-8,8));bs.line=true;bs.off=rand(2,44);units.push(bs)}
+for(let i=0;i<10;i++){let a=soldier('red',rand(W*.05,W*.15),rand(H*.24,H*.76));a.kind='archer';units.push(a);let b=soldier('blue',rand(W*.85,W*.95),rand(H*.24,H*.76));b.kind='archer';units.push(b)}
 }
-function soldier(team,x,y,rein=false){return {team,x,y,baseX:x,baseY:y,phase:rand(0,6.28),speed:rand(14,28),rein,age:0,scale:rand(.88,1.22),swing:rand(0,6),rage:0,run:rand(85,135),slot:rand(0,W*.05),line:false,off:0,rallyOff:rand(6,30),dead:false,deadT:0,corpseLife:8,hp:3+Math.floor(rand(0,3)),foe:null,atkCd:rand(.3,.9),lungeAt:-9,duelSpd:rand(52,88)}}
-function updateScores(r,b){red=r;blue=b;document.getElementById('rs').textContent=r.toFixed(1);document.getElementById('bs').textContent=b.toFixed(1);target=W/2+clamp((r-b)*W/100,-W*.16,W*.16);stateMsg=Math.abs(r-b)<1?'THE LINES ARE CLASHING · NO QUARTER GIVEN':r>b?'RED PRESSES THE ADVANTAGE · BLUE FALLS BACK':'BLUE PRESSES THE ADVANTAGE · RED FALLS BACK'}
-function renderSub(now){if(!evt&&playQ.length){evt=playQ.shift();evtUntil=now+7000}if(evt&&now>evtUntil)evt=null;let el=document.getElementById('state');let txt=evt||stateMsg;if(el.textContent!==txt)el.textContent=txt}
+function soldier(team,x,y,rein=false){return {team,x,y,baseX:x,baseY:y,phase:rand(0,6.28),speed:rand(14,28),rein,age:0,scale:rand(.88,1.22),swing:rand(0,6),rage:0,run:rand(85,135),slot:rand(0,W*.05),line:false,off:0,rallyOff:rand(6,30),dead:false,deadT:0,corpseLife:8,hp:5+Math.floor(rand(0,3)),foe:null,atkCd:rand(.5,1.1),lungeAt:-9,flinchAt:-9,flinchDir:1,duelSpd:rand(52,88),duelist:null}}
+function updateScores(r,b){red=r;blue=b;document.getElementById('rs').textContent=r.toFixed(1);document.getElementById('bs').textContent=b.toFixed(1);target=W/2+clamp((r-b)*W/100,-W*.16,W*.16);}
+function renderSub(now){let el=document.getElementById('state');if(!evt&&playQ.length){evt=playQ.shift();evtUntil=now+7000}if(evt&&now>evtUntil)evt=null;let txt='';if(evt)txt=evt;else if(liveGames.length){if(now>=tickAt){tickAt=now+6000;tickIdx=(tickIdx+1)%liveGames.length}txt='LIVE · '+liveGames[tickIdx]}el.style.display=txt?'':'none';if(el.textContent!==txt)el.textContent=txt}
 function spawnRunner(team){let redSide=team==='red';let y=H*.22+H*.56*(.5+(rand(-1,1)+rand(-1,1)+rand(-1,1))/6*.94);units.push(soldier(team,redSide?-rand(15,90):W+rand(15,90),y,true))}
 function drawGround(t){let hasG=!!SPR.ground;
 if(hasG){ctx.drawImage(SPR.ground,0,0,W,H)}else{let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2a1d');g.addColorStop(.5,'#2d4428');g.addColorStop(1,'#17251a');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
@@ -78,11 +78,13 @@ let simg=SPR[(u.kind==='archer'?'archer':'knight')+(redSide?'R':'B')];
 if(simg){ctx.save();ctx.translate(x,y);
 ctx.fillStyle='rgba(5,7,5,.45)';ctx.beginPath();ctx.ellipse(0,9,13,4.6,0,0,Math.PI*2);ctx.fill();
 if(u.dead){let tip=Math.min(1,u.deadT/.45);ctx.rotate((redSide?-1:1)*tip*1.5);if(u.deadT>u.corpseLife-2)ctx.globalAlpha=Math.max(0,(u.corpseLife-u.deadT)/2)}
-let sw01=0;if(u.kind!=='archer'&&!u.dead){let age=t-u.lungeAt;if(age<.3)sw01=Math.sin(age/.3*Math.PI)}
-let hgt=(u.kind==='archer'?50:54)*s,wdt=hgt*simg.width/simg.height;
-ctx.translate(dir*sw01*2.4,0);ctx.rotate(dir*sw01*.08);
+let sw01=0,swPh=-1;if(u.kind!=='archer'&&!u.dead){let age=t-u.lungeAt;if(age<.42){swPh=age/.42;sw01=Math.max(0,Math.sin(swPh*Math.PI))}}
+let hgt=(u.kind==='archer'?44:47)*s,wdt=hgt*simg.width/simg.height;
+let fla=t-u.flinchAt;if(fla<.25&&!u.dead)ctx.translate(-u.flinchDir*Math.sin(fla/.25*Math.PI)*3.5,0);
+ctx.translate(dir*sw01*5,0);if(swPh>=0)ctx.rotate(dir*Math.sin(swPh*Math.PI*1.25-.45)*.34*(1-swPh*.25));
 if(!redSide)ctx.scale(-1,1);
 ctx.drawImage(simg,-wdt/2,-hgt+10,wdt,hgt);
+if(swPh>.18&&swPh<.8&&u.kind!=='archer'){ctx.strokeStyle='rgba(235,242,248,'+(.5*(1-Math.abs(swPh-.49)*1.7)).toFixed(2)+')';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.arc(15,-24,16,-.5,1.15);ctx.stroke()}
 ctx.restore();return}
 ctx.save();ctx.translate(x,y);ctx.scale(s,s);
 if(u.dead){let tip=Math.min(1,u.deadT/.45);ctx.rotate((redSide?-1:1)*tip*1.35);if(u.deadT>u.corpseLife-2)ctx.globalAlpha=Math.max(0,(u.corpseLife-u.deadT)/2)}
@@ -129,25 +131,25 @@ drawBanner(W*.07,H*.2,'red',t);drawBanner(W*.93-16,H*.2,'blue',t);
 // distant silhouettes/wooden palisades
 ctx.globalAlpha=.55;for(let side of [0,1]){let x=side?W*.94:W*.06;for(let i=0;i<8;i++){let xx=x+(side?-1:1)*i*5,hh=19+((i*37)%4)*3;ctx.fillStyle=i%2?'#3a2f22':'#463723';ctx.fillRect(xx,H*.16,4,hh);ctx.beginPath();ctx.moveTo(xx,H*.16);ctx.lineTo(xx+4,H*.16);ctx.lineTo(xx+2,H*.16-5);ctx.closePath();ctx.fill()}}ctx.globalAlpha=1;
 // attacker counts for duel targeting
-let atkCount=new Map();for(let w of units)if(w.foe)atkCount.set(w.foe,(atkCount.get(w.foe)||0)+1);
+let atkCount=new Map();for(let w of units)if(w.foe)atkCount.set(w.foe,(atkCount.get(w.foe)||0)+1);for(let w of units)if(w.duelist&&(w.duelist.dead||w.duelist.foe!==w))w.duelist=null;
 for(let u of units){if(u.dead){u.deadT+=dt;drawSoldier(u,t);continue}let redSide=u.team==='red',dir=redSide?1:-1;u.phase+=dt*u.speed*(u.rein?.34:.12);u.rage=clamp(1-Math.abs(u.x-front)/(W*.085),0,1);
 if(u.rein){let rally=front-dir*u.rallyOff;let dx=rally-u.x;let step=dir*u.run*dt*(1+Math.min(1.2,Math.abs(dx)/650));if(Math.abs(dx)<=Math.abs(step)||Math.abs(dx)<7){u.x=rally;u.rein=false;u.baseX=u.x;u.line=true;u.off=rand(2,16)}else{u.x+=step}u.y=u.baseY+Math.sin(u.phase*1.7)*3.5}
 else if(u.kind==='archer'){u.y=u.baseY+Math.sin(u.phase*1.7)*1.2}
 else{
 // DUELS: pick an opponent, walk to him, trade blows; the winner takes the next closest
-if(u.foe&&(u.foe.dead||u.foe.rein||u.foe.kind==='archer'||Math.hypot(u.foe.x-u.x,(u.foe.y-u.y)*1.35)>240))u.foe=null;
-if(!u.foe){let best=null,bs=1e9;for(let v of units){if(v.team===u.team||v.dead||v.rein||v.kind==='archer'||!v.line)continue;let d=Math.hypot(v.x-u.x,(v.y-u.y)*1.35);if(d>190)continue;let score=d+(atkCount.get(v)||0)*70-(v.foe===u?45:0);if(score<bs){bs=score;best=v}}
-if(best){u.foe=best;atkCount.set(best,(atkCount.get(best)||0)+1)}}
+if(u.foe&&(u.foe.dead||u.foe.rein||u.foe.kind==='archer'||Math.hypot(u.foe.x-u.x,(u.foe.y-u.y)*1.35)>240)){if(u.foe.duelist===u)u.foe.duelist=null;u.foe=null}
+if(!u.foe){let best=null,bs=1e9;for(let pass=0;pass<2&&!best;pass++){for(let v of units){if(v.team===u.team||v.dead||v.rein||v.kind==='archer'||!v.line)continue;if(pass===0&&(atkCount.get(v)||0)>=2)continue;let d=Math.hypot(v.x-u.x,(v.y-u.y)*1.35);if(d>190)continue;let score=d+(atkCount.get(v)||0)*160-(v.foe===u?45:0);if(score<bs){bs=score;best=v}}}
+if(best){u.foe=best;atkCount.set(best,(atkCount.get(best)||0)+1);if(!best.duelist)best.duelist=u}}
 if(u.foe){let f=u.foe;let adx=Math.abs(f.x-u.x),ady=Math.abs(f.y-u.y);
-if(adx<38&&ady<20){u.atkCd-=dt;if(u.atkCd<=0){u.atkCd=rand(.8,1.4);u.lungeAt=t;f.hp-=1;sparks.push({x:f.x,y:f.y-14,t:0});f.x+=dir*2.5;if(f.hp<=0&&!f.dead){f.dead=true;f.deadT=0;f.corpseLife=rand(6,10);u.foe=null}}}
+if(adx<38&&ady<20){u.atkCd-=dt;if(u.atkCd<=0){if(!f.duelist)f.duelist=u;if(f.duelist===u){u.atkCd=rand(1.3,1.9);u.lungeAt=t;f.hp-=1;f.flinchAt=t;f.flinchDir=dir;sparks.push({x:f.x,y:f.y-14,t:0});f.x+=dir*2.5;if(f.hp<=0&&!f.dead){f.dead=true;f.deadT=0;f.corpseLife=rand(6,10);f.duelist=null;u.foe=null}}}}
 else{let sp=u.duelSpd*dt;u.x+=clamp(f.x-dir*30-u.x,-sp,sp);u.y+=clamp(f.y-u.y,-sp*.8,sp*.8)}}
 else{u.x+=(front-dir*u.off-u.x)*Math.min(1,dt*1.6);u.y+=(u.baseY-u.y)*Math.min(1,dt*1.2)}}
 drawSoldier(u,t)}
 let corpses=units.filter(u=>u.dead);if(corpses.length>60)corpses.slice(0,corpses.length-60).forEach(c=>c.corpseLife=c.deadT);units=units.filter(u=>!u.dead||u.deadT<u.corpseLife);
 // flying arrows
-for(let i=arrows.length-1;i>=0;i--){let a=arrows[i];a.life+=dt;a.x+=a.vx*dt;a.y+=Math.sin(a.life*7)*dt*18;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.vx>0?-.08:Math.PI+.08);ctx.strokeStyle='#d8c59b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(9,0);ctx.stroke();ctx.fillStyle=a.team==='red'?'#ef8067':'#83b7ff';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.fill();ctx.restore();let hit=false;for(let v of units){if(v.team!==a.team&&!v.dead&&Math.abs(v.x-a.x)<11&&Math.abs(v.y-a.y)<13){if(Math.random()<.55){v.dead=true;v.deadT=0;v.corpseLife=rand(6,10);sparks.push({x:v.x,y:v.y-5,t:0})}hit=true;break}}if(hit||a.life>3.2||a.x<0||a.x>W)arrows.splice(i,1)}
+for(let i=arrows.length-1;i>=0;i--){let a=arrows[i];a.life+=dt;a.x+=a.vx*dt;a.y+=Math.sin(a.life*7)*dt*18;ctx.save();ctx.translate(a.x,a.y);ctx.rotate(a.vx>0?-.08:Math.PI+.08);ctx.strokeStyle='#d8c59b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(9,0);ctx.stroke();ctx.fillStyle=a.team==='red'?'#ef8067':'#83b7ff';ctx.beginPath();ctx.moveTo(9,0);ctx.lineTo(4,-3);ctx.lineTo(4,3);ctx.fill();ctx.restore();let hit=false;for(let v of units){if(v.team!==a.team&&!v.dead&&Math.abs(v.x-a.x)<11&&Math.abs(v.y-a.y)<13){v.hp-=2;sparks.push({x:v.x,y:v.y-8,t:0});if(v.hp<=0){v.dead=true;v.deadT=0;v.corpseLife=rand(6,10)}hit=true;break}}if(hit||a.life>3.2||a.x<0||a.x>W)arrows.splice(i,1)}
 if(now/1000-spawn>1){for(let team of ['red','blue']){let archers=units.filter(u=>u.team===team&&u.kind==='archer'&&!u.dead);if(archers.length){let a=archers[Math.floor(Math.random()*archers.length)];arrows.push({team,x:a.x,y:a.y-6,vx:team==='red'?rand(210,290):-rand(210,290),life:0})}}spawn=now/1000}
-for(let team of ['red','blue']){let living=units.filter(u=>u.team===team&&!u.dead).length;let rate=living<24?1.5:living<34?.55:living<42?.14:0;if(Math.random()<dt*rate)spawnRunner(team);let arch=units.filter(u=>u.team===team&&u.kind==='archer'&&!u.dead).length;if(arch<7&&Math.random()<dt*.3){let a=soldier(team,team==='red'?rand(W*.05,W*.15):rand(W*.85,W*.95),rand(H*.24,H*.76));a.kind='archer';units.push(a)}}
+for(let team of ['red','blue']){let melee=units.filter(u=>u.team===team&&!u.dead&&u.kind!=='archer').length;let atLine=units.filter(u=>u.team===team&&!u.dead&&u.line).length;let rate=melee<14?2.5:melee<26?1.3:melee<38?.65:melee<50?.3:0;if(Math.random()<dt*rate)spawnRunner(team);if(atLine<=6&&Math.random()<dt*3){spawnRunner(team);spawnRunner(team)}let arch=units.filter(u=>u.team===team&&u.kind==='archer'&&!u.dead).length;if(arch<10&&Math.random()<dt*.3){let a=soldier(team,team==='red'?rand(W*.05,W*.15):rand(W*.85,W*.95),rand(H*.24,H*.76));a.kind='archer';units.push(a)}}
 for(let i=sparks.length-1;i>=0;i--){let sp=sparks[i];sp.t+=dt;let al=1-sp.t/.28;if(al<=0){sparks.splice(i,1);continue}ctx.save();ctx.globalAlpha=al;ctx.strokeStyle='#ffd98a';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();for(let k=0;k<4;k++){let an=k*1.57+sp.t*4;ctx.moveTo(sp.x,sp.y);ctx.lineTo(sp.x+Math.cos(an)*9,sp.y+Math.sin(an)*9)}ctx.stroke();ctx.restore()}
 let vg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.4,W/2,H/2,Math.max(W,H)*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(3,5,3,.52)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
 renderSub(now);requestAnimationFrame(frame)}
@@ -171,6 +173,9 @@ sNames=null;sMine=null;sRosters=null;prevPts=null;nameMap=null;playQ=[];evt=null
 document.getElementById('sgo').onclick=setupGo;
 document.getElementById('gear').onclick=()=>{if(CFG){document.getElementById('su').value=CFG.username||'';document.getElementById('sl').value=CFG.league||''}document.getElementById('setup').style.display='flex'};
 if(CFG)document.getElementById('setup').style.display='none';
+let liveGames=[],tickIdx=0,tickAt=0;
+async function espn(){try{let r=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard');let j=await r.json();let items=[];for(let e of j.events||[]){let st=e.status||{};if(!st.type||st.type.state!=='in')continue;let cs=(e.competitions||[])[0];if(!cs)continue;let a=cs.competitors[0],b=cs.competitors[1];let clk=st.displayClock&&st.displayClock!=='0:00'?('Q'+st.period+' '+st.displayClock):(st.type.detail||'');items.push(a.team.abbreviation+' '+a.score+' \u00B7 '+b.team.abbreviation+' '+b.score+' \u00B7 '+clk)}liveGames=items}catch(e){liveGames=[]}}
+espn();setInterval(espn,60000);
 sleeper();setInterval(sleeper,30000);
 })();
 </script></body></html>
